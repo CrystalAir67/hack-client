@@ -16,10 +16,12 @@ public final class SuspicionMonitor {
     private static final Map<UUID, Sample> SAMPLES = new HashMap<>();
     private static final List<Alert> ALERTS = new ArrayList<>();
     private static int tick;
+    private static boolean enabled = true;
 
     private SuspicionMonitor() {}
 
     public static synchronized void tick(Minecraft client) {
+        if (!enabled) { SAMPLES.clear(); ALERTS.clear(); return; }
         if (client.player == null || client.level == null) {
             SAMPLES.clear();
             ALERTS.clear();
@@ -62,6 +64,13 @@ public final class SuspicionMonitor {
         ALERTS.clear();
         ALERTS.addAll(next);
 
+    }
+
+    public static synchronized boolean isEnabled() { return enabled; }
+
+    public static synchronized void setEnabled(boolean value) {
+        enabled = value;
+        if (!value) { SAMPLES.clear(); ALERTS.clear(); }
     }
 
     public static synchronized List<Alert> getAlerts() {
