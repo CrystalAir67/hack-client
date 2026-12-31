@@ -10,8 +10,8 @@ import java.util.List;
 import java.util.Locale;
 
 public final class DashboardScreen extends Screen {
-    private static final int PANEL_WIDTH = 650;
-    private static final int PANEL_HEIGHT = 390;
+    private static final int PANEL_WIDTH = 540;
+    private static final int PANEL_HEIGHT = 330;
     private static final String[] TABS = {
             "Dashboard", "Mining", "Waypoints", "Player Watch", "Discord", "Settings"
     };
@@ -34,18 +34,18 @@ public final class DashboardScreen extends Screen {
                 selectedTab = tab;
                 notice = "Opened " + TABS[tab];
                 rebuildWidgets();
-            }).bounds(left + 14, top + 88 + i * 39, 156, 29).build());
+            }).bounds(left + 10, top + 78 + i * 34, 140, 26).build());
         }
 
-        int x = left + 190;
-        int y = top + PANEL_HEIGHT - 62;
+        int x = left + 165;
+        int y = top + PANEL_HEIGHT - 48;
         if (selectedTab == 1) {
             addRenderableWidget(Button.builder(Component.literal(
                     NovarisData.isMiningTrackerEnabled() ? "Pause tracker" : "Start tracker"), button -> {
                 NovarisData.setMiningTrackerEnabled(!NovarisData.isMiningTrackerEnabled());
                 notice = NovarisData.isMiningTrackerEnabled() ? "Mining tracker started" : "Mining tracker paused";
                 rebuildWidgets();
-            }).bounds(x, y, 132, 28).build());
+            }).bounds(x, y, 125, 26).build());
             addRenderableableReset(x + 142, y);
         } else if (selectedTab == 2) {
             addRenderableWidget(Button.builder(Component.literal("Save current position"), button -> {
@@ -57,7 +57,14 @@ public final class DashboardScreen extends Screen {
                 NovarisData.removeLastLocation();
                 notice = "Latest waypoint removed";
                 rebuildWidgets();
-            }).bounds(x + 180, y, 125, 28).build());
+            }).bounds(x + 180, y, 125, 26).build());
+        } else if (selectedTab == 3) {
+            addRenderableWidget(Button.builder(Component.literal(
+                    SuspicionMonitor.isEnabled() ? "Disable Player Watch" : "Enable Player Watch"), button -> {
+                SuspicionMonitor.setEnabled(!SuspicionMonitor.isEnabled());
+                notice = SuspicionMonitor.isEnabled() ? "Player Watch enabled" : "Player Watch disabled";
+                rebuildWidgets();
+            }).bounds(x, y, 170, 26).build());
         }
     }
 
@@ -84,37 +91,37 @@ public final class DashboardScreen extends Screen {
         g.fill(l - 1, t - 1, r + 1, b + 1, 0xFF080B12);
         g.fill(l, t, r, b, 0xF0121722);
         g.fill(l, t, r, t + 66, 0xFF171E2B);
-        g.fill(l, t + 66, l + 180, b, 0xFF101621);
-        g.fill(l + 179, t + 66, l + 181, b, 0xFF283244);
+        g.fill(l, t + 66, l + 155, b, 0xFF101621);
+        g.fill(l + 154, t + 66, l + 156, b, 0xFF283244);
         g.fill(l, t + 65, r, t + 67, 0xFF283244);
-        g.fill(l + 16, t + 17, l + 49, t + 50, 0xFF7655D9);
-        g.text(font, "N", l + 27, t + 27, 0xFFFFFFFF);
-        g.text(font, "NOVARIS", l + 61, t + 16, 0xFFFFFFFF);
-        g.text(font, "DONUTSMP CLIENT", l + 61, t + 34, 0xFF9AA8BD);
-        g.fill(r - 155, t + 22, r - 18, t + 44, 0xFF242D3B);
-        g.text(font, "●  DSMP TOOLKIT", r - 143, t + 29, 0xFFBBA8FF);
-        g.text(font, "MODULES", l + 19, t + 77, 0xFF65738A);
-        g.text(font, "NOVARIS  /  BUILD 01", l + 16, b - 20, 0xFF65738A);
+        g.fill(l + 12, t + 12, l + 40, t + 40, 0xFF7655D9);
+        g.text(font, "N", l + 22, t + 21, 0xFFFFFFFF);
+        g.text(font, "NOVARIS", l + 50, t + 12, 0xFFFFFFFF);
+        g.text(font, "DONUTSMP CLIENT", l + 50, t + 28, 0xFF9AA8BD);
+        g.fill(r - 140, t + 15, r - 12, t + 37, 0xFF242D3B);
+        g.text(font, "●  DSMP TOOLKIT", r - 130, t + 22, 0xFFBBA8FF);
+        g.text(font, "MODULES", l + 12, t + 68, 0xFF65738A);
+        g.text(font, "NOVARIS  /  BUILD 01", l + 12, b - 16, 0xFF65738A);
 
-        int x = l + 198;
-        int y = t + 88;
+        int x = l + 178;
+        int y = t + 78;
         g.text(font, TABS[selectedTab].toUpperCase(Locale.ROOT), x, y, 0xFFFFFFFF);
         g.text(font, subtitle(), x, y + 18, 0xFF91A0B5);
 
         if (selectedTab == 0) {
-            card(g, x, y + 49, 205, 76, "MINING TRACKER",
+            card(g, x, y + 49, 170, 68, "MINING TRACKER",
                     NovarisData.isMiningTrackerEnabled() ? "ACTIVE" : "PAUSED",
                     NovarisData.isMiningTrackerEnabled() ? 0xFF8DDBB4 : 0xFFE5BD72);
-            card(g, x + 218, y + 49, 205, 76, "TRACKED TIME",
+            card(g, x + 180, y + 49, 205, 76, "TRACKED TIME",
                     formatTime(NovarisData.getMiningMillis()), 0xFFBDAAFF);
             card(g, x, y + 138, 205, 76, "SAVED WAYPOINTS",
                     String.valueOf(NovarisData.getLocations().size()), 0xFFBDAAFF);
-            card(g, x + 218, y + 138, 205, 76, "PLAYER WATCH",
-                    SuspicionMonitor.getAlerts().size() + " active flags", 0xFFE5BD72);
-            g.text(font, "Client-side tools for your DonutSMP sessions.", x, y + 239, 0xFF9AA8BD);
-            g.text(font, "No server permissions or hidden data are required.", x, y + 257, 0xFF738198);
+            card(g, x + 180, y + 138, 170, 76, "PLAYER WATCH",
+                    (SuspicionMonitor.isEnabled() ? SuspicionMonitor.getAlerts().size() + " active flags" : "DISABLED"), 0xFFE5BD72);
+            g.text(font, "Client-side tools for your DonutSMP sessions.", x, y + 220, 0xFF9AA8BD);
+            g.text(font, "No server permissions or hidden data are required.", x, y + 236, 0xFF738198);
         } else if (selectedTab == 1) {
-            card(g, x, y + 49, 423, 83, "MINING SESSION",
+            card(g, x, y + 49, 350, 72, "MINING SESSION",
                     formatTime(NovarisData.getMiningMillis()), 0xFFBDAAFF);
             g.text(font, "Tracks time while your normal attack key is held.", x, y + 151, 0xFFB5C0D0);
             g.text(font, "It does not automate mining or interact with server mechanics.", x, y + 171, 0xFF8290A5);
@@ -133,9 +140,11 @@ public final class DashboardScreen extends Screen {
             }
         } else if (selectedTab == 3) {
             List<SuspicionMonitor.Alert> alerts = SuspicionMonitor.getAlerts();
-            g.text(font, "Nearby player movement observations (48-block radius).", x, y + 48, 0xFFB5C0D0);
+            g.text(font, SuspicionMonitor.isEnabled() ? "Nearby player movement observations (48-block radius)." : "Player Watch is disabled.", x, y + 48, 0xFFB5C0D0);
             g.text(font, "Movement flags are estimates, not proof of cheating.", x, y + 68, 0xFFE5BD72);
-            if (alerts.isEmpty()) {
+            if (!SuspicionMonitor.isEnabled()) {
+                g.text(font, "Enable it below to resume observations.", x, y + 111, 0xFF8290A5);
+            } else if (alerts.isEmpty()) {
                 g.text(font, "No unusual movement patterns currently flagged.", x, y + 111, 0xFF8DDBB4);
             } else {
                 for (int i = 0; i < Math.min(5, alerts.size()); i++) {
