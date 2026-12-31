@@ -31,7 +31,8 @@ public final class NovarisDonutClient implements ClientModInitializer {
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            NovarisData.tick(client);\n            SuspicionMonitor.tick(client);
+            NovarisData.tick(client);
+            SuspicionMonitor.tick(client);
             while (openDashboardKey.consumeClick()) {
                 if (client.gui.screen() == null) {
                     client.setScreenAndShow(new DashboardScreen());
