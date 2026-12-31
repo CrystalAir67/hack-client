@@ -16,7 +16,6 @@ public final class SuspicionMonitor {
     private static final Map<UUID, Sample> SAMPLES = new HashMap<>();
     private static final List<Alert> ALERTS = new ArrayList<>();
     private static int tick;
-    private static int lastOverlayTick = -1000;
 
     private SuspicionMonitor() {}
 
@@ -62,15 +61,7 @@ public final class SuspicionMonitor {
         next.sort(Comparator.comparingInt(Alert::score).reversed());
         ALERTS.clear();
         ALERTS.addAll(next);
-
-        if (!ALERTS.isEmpty() && tick - lastOverlayTick >= 40) {
-            Alert alert = ALERTS.get(0);
-            client.player.displayClientMessage(net.minecraft.network.chat.Component.literal(
-                    "Novaris Watch: unusual movement observed near " + alert.name()
-                            + " (" + alert.score() + "% indicator)"), false);
-            lastOverlayTick = tick;
-        }
-    }
+\n    }
 
     public static synchronized List<Alert> getAlerts() {
         return List.copyOf(ALERTS);
