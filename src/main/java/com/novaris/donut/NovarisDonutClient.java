@@ -23,7 +23,7 @@ public final class NovarisDonutClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         NovarisData.load();
-        openDashboardKey = KeyBindingHelper.registerKeyMapping(new KeyMapping(
+        openDashboardKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.novaris_donut_client.open_dashboard",
                 InputConstants.Type.KEYSYM,
                 GLFW.GLFW_KEY_RIGHT_SHIFT,
@@ -31,7 +31,7 @@ public final class NovarisDonutClient implements ClientModInitializer {
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            NovarisData.tick(client);
+            NovarisData.tick(client);\n            SuspicionMonitor.tick(client);
             while (openDashboardKey.consumeClick()) {
                 if (client.gui.screen() == null) {
                     client.setScreenAndShow(new DashboardScreen());
