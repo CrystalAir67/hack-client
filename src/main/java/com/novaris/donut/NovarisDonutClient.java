@@ -5,7 +5,6 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
@@ -23,7 +22,8 @@ public final class NovarisDonutClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        openDashboardKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+        NovarisData.load();
+        openDashboardKey = KeyBindingHelper.registerKeyMapping(new KeyMapping(
                 "key.novaris_donut_client.open_dashboard",
                 InputConstants.Type.KEYSYM,
                 GLFW.GLFW_KEY_RIGHT_SHIFT,
@@ -31,6 +31,7 @@ public final class NovarisDonutClient implements ClientModInitializer {
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            NovarisData.tick(client);
             while (openDashboardKey.consumeClick()) {
                 if (client.gui.screen() == null) {
                     client.setScreenAndShow(new DashboardScreen());
