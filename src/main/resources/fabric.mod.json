@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "novaris_donut_client",
+  "version": "${version}",
+  "name": "Novaris Donut Client",
+  "description": "A modular client-side utility project for Minecraft Java Edition.",
+  "authors": ["Novaris"],
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.novaris.donut.NovarisDonutClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "minecraft": "~26.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
