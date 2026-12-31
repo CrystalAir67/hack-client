@@ -35,7 +35,7 @@ public final class DashboardScreen extends Screen {
         int startX = Math.max(MARGIN, (width - total) / 2);
         int panelHeight = Math.max(210, height - PANEL_TOP - PANEL_BOTTOM - 26);
 
-        for (int c = 0; c < COLUMNS.length; c++) {
+        for (int c = 0; c < 3; c++) {
             final int column = c;
             int x = startX + c * (colWidth + GAP);
             int y = PANEL_TOP + 39;
