@@ -10,13 +10,16 @@ import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.Properties;
 
 public final class NovarisData {
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("novaris-donut-client.properties");
     private static final Properties SETTINGS = new Properties();
     private static final List<String> LOCATIONS = new ArrayList<>();
+    private static final Set<String> ENABLED_MODULES = new HashSet<>();
     private static boolean loaded;
     private static boolean miningTrackerEnabled;
     private static long miningMillis;
@@ -35,6 +38,8 @@ public final class NovarisData {
             }
             miningTrackerEnabled = Boolean.parseBoolean(SETTINGS.getProperty("miningTracker", "false"));
             miningMillis = Long.parseLong(SETTINGS.getProperty("miningMillis", "0"));
+            String modules = SETTINGS.getProperty("enabledModules", "");
+            for (String module : modules.split(",")) if (!module.isBlank()) ENABLED_MODULES.add(module);
             int count = Integer.parseInt(SETTINGS.getProperty("locationCount", "0"));
             for (int i = 0; i < Math.min(count, 100); i++) {
                 String value = SETTINGS.getProperty("location." + i);
@@ -77,6 +82,32 @@ public final class NovarisData {
         save();
     }
 
+
+    public static synchronized boolean isModuleEnabled(String name) {
+        load();
+        return ENABLED_MODULES.contains(name);
+    }
+
+    public static synchronized boolean toggleModule(String name) {
+        load();
+        boolean enabled;
+        if (ENABLED_MODULES.contains(name)) {
+            ENABLED_MODULES.remove(name);
+            enabled = false;
+        } else {
+            ENABLED_MODULES.add(name);
+            enabled = true;
+        }
+        save();
+        return enabled;
+    }
+
+    public static synchronized void resetModules() {
+        load();
+        ENABLED_MODULES.clear();
+        save();
+    }
+
     public static synchronized boolean saveCurrentLocation(Minecraft client) {
         load();
         if (client.player == null) return false;
@@ -107,6 +138,7 @@ public final class NovarisData {
         SETTINGS.setProperty("miningTracker", Boolean.toString(miningTrackerEnabled));
         SETTINGS.setProperty("miningMillis", Long.toString(miningMillis));
         SETTINGS.setProperty("locationCount", Integer.toString(LOCATIONS.size()));
+        SETTINGS.setProperty("enabledModules", String.join(",", ENABLED_MODULES));
         for (int i = 0; i < LOCATIONS.size(); i++) {
             SETTINGS.setProperty("location." + i, LOCATIONS.get(i));
         }
