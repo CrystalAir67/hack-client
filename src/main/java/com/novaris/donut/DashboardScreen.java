@@ -13,7 +13,7 @@ public final class DashboardScreen extends Screen {
     private static final int PANEL_WIDTH = 560;
     private static final int PANEL_HEIGHT = 350;
     private static final String[] TABS = {
-            "Overview", "Mining Tracker", "Base Notes", "Home Manager", "Discord", "Settings"
+            "Overview", "Mining Tracker", "Base Notes", "Home Manager", "Detection", "Discord", "Settings"
     };
 
     private int selectedTab = 0;
@@ -118,6 +118,23 @@ public final class DashboardScreen extends Screen {
                 }
             }
         } else if (selectedTab == 4) {
+            graphics.text(font, "Nearby player movement monitor (48-block radius).", x, y + 38, 0xFFB1BDCC);
+            graphics.text(font, "Flags repeated movement spikes; this is not proof of cheating.", x, y + 58, 0xFF9AA7B8);
+            List<SuspicionMonitor.Alert> alerts = SuspicionMonitor.getAlerts();
+            if (alerts.isEmpty()) {
+                graphics.text(font, "No unusual movement patterns currently flagged.", x, y + 98, 0xFF7FC6A4);
+            } else {
+                int shown = Math.min(alerts.size(), 5);
+                for (int i = 0; i < shown; i++) {
+                    SuspicionMonitor.Alert alert = alerts.get(i);
+                    int color = alert.score() >= 90 ? 0xFFFF7777 : 0xFFE8C36A;
+                    graphics.fill(x, y + 88 + i * 43, x + 340, y + 126 + i * 43, 0xFF1B2430);
+                    graphics.text(font, alert.name() + "  /  " + alert.score() + "% indicator",
+                            x + 8, y + 94 + i * 43, color);
+                    graphics.text(font, alert.reason(), x + 8, y + 109 + i * 43, 0xFFB1BDCC);
+                }
+            }
+        } else if (selectedTab == 5) {
             graphics.text(font, "Discord webhook notifications are not connected yet.", x, y + 38, 0xFFB1BDCC);
             graphics.text(font, "Next step: add a private webhook URL in local settings.", x, y + 60, 0xFF9AA7B8);
             graphics.text(font, "Never share your webhook URL or commit it to GitHub.", x, y + 95, 0xFFDBB66B);
