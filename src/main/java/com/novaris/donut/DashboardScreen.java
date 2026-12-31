@@ -72,7 +72,6 @@ public final class DashboardScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         int left = (width - PANEL_WIDTH) / 2;
         int top = (height - PANEL_HEIGHT) / 2;
         int right = left + PANEL_WIDTH;
@@ -129,6 +128,7 @@ public final class DashboardScreen extends Screen {
 
         graphics.text(font, notice, x, bottom - 44, 0xFF7FC6A4);
         graphics.text(font, "NOVARIS  /  CLIENT DASHBOARD", left + 18, bottom - 22, 0xFF647286);
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
     }
 
     private static String formatTime(long millis) {
