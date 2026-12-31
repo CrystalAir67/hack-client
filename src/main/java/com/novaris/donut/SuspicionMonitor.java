@@ -61,7 +61,8 @@ public final class SuspicionMonitor {
         next.sort(Comparator.comparingInt(Alert::score).reversed());
         ALERTS.clear();
         ALERTS.addAll(next);
-\n    }
+
+    }
 
     public static synchronized List<Alert> getAlerts() {
         return List.copyOf(ALERTS);
