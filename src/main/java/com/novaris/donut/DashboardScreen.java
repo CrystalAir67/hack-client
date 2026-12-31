@@ -10,17 +10,18 @@ import java.util.List;
 import java.util.Locale;
 
 public final class DashboardScreen extends Screen {
-    private static final int PANEL_WIDTH = 560;
-    private static final int PANEL_HEIGHT = 350;
+    private static final int PANEL_WIDTH = 650;
+    private static final int PANEL_HEIGHT = 390;
     private static final String[] TABS = {
-            "Overview", "Mining Tracker", "Base Notes", "Home Manager", "Detection", "Discord", "Settings"
+            "Dashboard", "Mining", "Waypoints", "Player Watch", "Discord", "Settings"
     };
+    private static final String[] ICONS = {"OV", "MN", "WP", "PW", "DC", "ST"};
 
-    private int selectedTab = 0;
+    private int selectedTab;
     private String notice = "Ready";
 
     public DashboardScreen() {
-        super(Component.literal("Novaris Donut Client"));
+        super(Component.literal("Novaris | DonutSMP"));
     }
 
     @Override
@@ -29,40 +30,43 @@ public final class DashboardScreen extends Screen {
         int top = (height - PANEL_HEIGHT) / 2;
         for (int i = 0; i < TABS.length; i++) {
             final int tab = i;
-            addRenderableWidget(Button.builder(Component.literal(TABS[i]), button -> {
+            addRenderableWidget(Button.builder(Component.literal(ICONS[i] + "   " + TABS[i]), button -> {
                 selectedTab = tab;
                 notice = "Opened " + TABS[tab];
                 rebuildWidgets();
-            }).bounds(left + 10, top + 61 + i * 39, 130, 25).build());
+            }).bounds(left + 14, top + 88 + i * 39, 156, 29).build());
         }
 
-        int x = left + 174;
-        int y = top + 245;
+        int x = left + 190;
+        int y = top + PANEL_HEIGHT - 62;
         if (selectedTab == 1) {
             addRenderableWidget(Button.builder(Component.literal(
-                    NovarisData.isMiningTrackerEnabled() ? "Stop tracking" : "Start tracking"),
-                    button -> {
-                        NovarisData.setMiningTrackerEnabled(!NovarisData.isMiningTrackerEnabled());
-                        notice = NovarisData.isMiningTrackerEnabled() ? "Mining tracker enabled" : "Mining tracker paused";
-                        rebuildWidgets();
-                    }).bounds(x, y, 150, 27).build());
-            addRenderableWidget(Button.builder(Component.literal("Reset timer"), button -> {
-                NovarisData.resetMiningMillis();
-                notice = "Mining timer reset";
+                    NovarisData.isMiningTrackerEnabled() ? "Pause tracker" : "Start tracker"), button -> {
+                NovarisData.setMiningTrackerEnabled(!NovarisData.isMiningTrackerEnabled());
+                notice = NovarisData.isMiningTrackerEnabled() ? "Mining tracker started" : "Mining tracker paused";
                 rebuildWidgets();
-            }).bounds(x + 160, y, 120, 27).build());
-        } else if (selectedTab == 2 || selectedTab == 3) {
-            addRenderableWidget(Button.builder(Component.literal("Save current location"), button -> {
+            }).bounds(x, y, 132, 28).build());
+            addRenderableableReset(x + 142, y);
+        } else if (selectedTab == 2) {
+            addRenderableWidget(Button.builder(Component.literal("Save current position"), button -> {
                 boolean saved = NovarisData.saveCurrentLocation(Minecraft.getInstance());
-                notice = saved ? "Location saved locally" : "No player, or location already saved";
+                notice = saved ? "Waypoint saved on this device" : "No player, or waypoint already exists";
                 rebuildWidgets();
-            }).bounds(x, y, 170, 27).build());
+            }).bounds(x, y, 170, 28).build());
             addRenderableWidget(Button.builder(Component.literal("Remove latest"), button -> {
                 NovarisData.removeLastLocation();
-                notice = "Latest saved location removed";
+                notice = "Latest waypoint removed";
                 rebuildWidgets();
-            }).bounds(x + 180, y, 130, 27).build());
+            }).bounds(x + 180, y, 125, 28).build());
         }
+    }
+
+    private void addRenderableableReset(int x, int y) {
+        addRenderableWidget(Button.builder(Component.literal("Reset"), button -> {
+            NovarisData.resetMiningMillis();
+            notice = "Mining session timer reset";
+            rebuildWidgets();
+        }).bounds(x, y, 90, 28).build());
     }
 
     @Override
@@ -71,91 +75,113 @@ public final class DashboardScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        int left = (width - PANEL_WIDTH) / 2;
-        int top = (height - PANEL_HEIGHT) / 2;
-        int right = left + PANEL_WIDTH;
-        int bottom = top + PANEL_HEIGHT;
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+        int l = (width - PANEL_WIDTH) / 2;
+        int t = (height - PANEL_HEIGHT) / 2;
+        int r = l + PANEL_WIDTH;
+        int b = t + PANEL_HEIGHT;
 
-        graphics.fill(left, top, right, bottom, 0xF011151D);
-        graphics.fill(left, top, right, top + 48, 0xFF191F2A);
-        graphics.fill(left, top + 48, left + 150, bottom, 0xFF151B24);
-        graphics.fill(left, top + 47, right, top + 49, 0xFF303B4B);
-        graphics.fill(left + 149, top + 48, left + 151, bottom, 0xFF303B4B);
+        g.fill(l - 1, t - 1, r + 1, b + 1, 0xFF080B12);
+        g.fill(l, t, r, b, 0xF0121722);
+        g.fill(l, t, r, t + 66, 0xFF171E2B);
+        g.fill(l, t + 66, l + 180, b, 0xFF101621);
+        g.fill(l + 179, t + 66, l + 181, b, 0xFF283244);
+        g.fill(l, t + 65, r, t + 67, 0xFF283244);
+        g.fill(l + 16, t + 17, l + 49, t + 50, 0xFF7655D9);
+        g.text(font, "N", l + 27, t + 27, 0xFFFFFFFF);
+        g.text(font, "NOVARIS", l + 61, t + 16, 0xFFFFFFFF);
+        g.text(font, "DONUTSMP CLIENT", l + 61, t + 34, 0xFF9AA8BD);
+        g.fill(r - 155, t + 22, r - 18, t + 44, 0xFF242D3B);
+        g.text(font, "●  DSMP TOOLKIT", r - 143, t + 29, 0xFFBBA8FF);
+        g.text(font, "MODULES", l + 19, t + 77, 0xFF65738A);
+        g.text(font, "NOVARIS  /  BUILD 01", l + 16, b - 20, 0xFF65738A);
 
-        graphics.text(font, "NOVARIS", left + 18, top + 12, 0xFFFFFFFF);
-        graphics.text(font, "DONUT CLIENT", left + 88, top + 15, 0xFF8D9AAF);
-        graphics.text(font, "RIGHT SHIFT  -  CLOSE WITH ESC", right - 205, top + 18, 0xFF8290A4);
-
-        int x = left + 174;
-        int y = top + 78;
-        graphics.text(font, TABS[selectedTab], x, y, 0xFFFFFFFF);
+        int x = l + 198;
+        int y = t + 88;
+        g.text(font, TABS[selectedTab].toUpperCase(Locale.ROOT), x, y, 0xFFFFFFFF);
+        g.text(font, subtitle(), x, y + 18, 0xFF91A0B5);
 
         if (selectedTab == 0) {
-            drawInfo(graphics, x, y + 34, "Client", "Loaded");
-            drawInfo(graphics, x, y + 70, "Minecraft", "26.2 target");
-            drawInfo(graphics, x, y + 106, "Dashboard key", "Right Shift");
-            graphics.text(font, "Local utilities are saved on this computer.", x, y + 160, 0xFF9AA7B8);
+            card(g, x, y + 49, 205, 76, "MINING TRACKER",
+                    NovarisData.isMiningTrackerEnabled() ? "ACTIVE" : "PAUSED",
+                    NovarisData.isMiningTrackerEnabled() ? 0xFF8DDBB4 : 0xFFE5BD72);
+            card(g, x + 218, y + 49, 205, 76, "TRACKED TIME",
+                    formatTime(NovarisData.getMiningMillis()), 0xFFBDAAFF);
+            card(g, x, y + 138, 205, 76, "SAVED WAYPOINTS",
+                    String.valueOf(NovarisData.getLocations().size()), 0xFFBDAAFF);
+            card(g, x + 218, y + 138, 205, 76, "PLAYER WATCH",
+                    SuspicionMonitor.getAlerts().size() + " active flags", 0xFFE5BD72);
+            g.text(font, "Client-side tools for your DonutSMP sessions.", x, y + 239, 0xFF9AA8BD);
+            g.text(font, "No server permissions or hidden data are required.", x, y + 257, 0xFF738198);
         } else if (selectedTab == 1) {
-            graphics.text(font, "Tracks time while you hold the normal attack key.", x, y + 38, 0xFFB1BDCC);
-            graphics.text(font, "It does not mine or automate gameplay.", x, y + 57, 0xFFB1BDCC);
-            graphics.text(font, "Status: " + (NovarisData.isMiningTrackerEnabled() ? "RUNNING" : "PAUSED"),
-                    x, y + 95, NovarisData.isMiningTrackerEnabled() ? 0xFF7FC6A4 : 0xFFDBB66B);
-            graphics.text(font, "Tracked time: " + formatTime(NovarisData.getMiningMillis()), x, y + 120, 0xFFFFFFFF);
-        } else if (selectedTab == 2 || selectedTab == 3) {
-            graphics.text(font, selectedTab == 2
-                    ? "Record locations you can access and inspect."
-                    : "Save coordinates as local home bookmarks.", x, y + 38, 0xFFB1BDCC);
+            card(g, x, y + 49, 423, 83, "MINING SESSION",
+                    formatTime(NovarisData.getMiningMillis()), 0xFFBDAAFF);
+            g.text(font, "Tracks time while your normal attack key is held.", x, y + 151, 0xFFB5C0D0);
+            g.text(font, "It does not automate mining or interact with server mechanics.", x, y + 171, 0xFF8290A5);
+        } else if (selectedTab == 2) {
+            g.text(font, "Saved coordinates from places you have visited.", x, y + 48, 0xFFB5C0D0);
             List<String> locations = NovarisData.getLocations();
             if (locations.isEmpty()) {
-                graphics.text(font, "No saved locations yet.", x, y + 78, 0xFF9AA7B8);
+                g.text(font, "No waypoints saved. Save your current position below.", x, y + 88, 0xFF8290A5);
             } else {
-                int shown = Math.min(locations.size(), 6);
+                int shown = Math.min(7, locations.size());
                 for (int i = 0; i < shown; i++) {
-                    graphics.fill(x, y + 68 + i * 24, x + 330, y + 89 + i * 24, 0xFF1B2430);
-                    graphics.text(font, (i + 1) + ". " + locations.get(locations.size() - shown + i),
-                            x + 8, y + 75 + i * 24, 0xFFDCE4EF);
+                    String item = locations.get(locations.size() - shown + i);
+                    g.fill(x, y + 72 + i * 27, x + 420, y + 96 + i * 27, 0xFF1B2432);
+                    g.text(font, item, x + 10, y + 80 + i * 27, 0xFFE0E6F0);
+                }
+            }
+        } else if (selectedTab == 3) {
+            List<SuspicionMonitor.Alert> alerts = SuspicionMonitor.getAlerts();
+            g.text(font, "Nearby player movement observations (48-block radius).", x, y + 48, 0xFFB5C0D0);
+            g.text(font, "Movement flags are estimates, not proof of cheating.", x, y + 68, 0xFFE5BD72);
+            if (alerts.isEmpty()) {
+                g.text(font, "No unusual movement patterns currently flagged.", x, y + 111, 0xFF8DDBB4);
+            } else {
+                for (int i = 0; i < Math.min(5, alerts.size()); i++) {
+                    SuspicionMonitor.Alert a = alerts.get(i);
+                    g.fill(x, y + 98 + i * 43, x + 420, y + 136 + i * 43, 0xFF1B2432);
+                    g.text(font, a.name() + "  /  " + a.score() + "% indicator", x + 10, y + 105 + i * 43,
+                            a.score() >= 90 ? 0xFFFF8585 : 0xFFE5BD72);
+                    g.text(font, a.reason(), x + 10, y + 120 + i * 43, 0xFF9AA8BD);
                 }
             }
         } else if (selectedTab == 4) {
-            graphics.text(font, "Nearby player movement monitor (48-block radius).", x, y + 38, 0xFFB1BDCC);
-            graphics.text(font, "Flags repeated movement spikes; this is not proof of cheating.", x, y + 58, 0xFF9AA7B8);
-            List<SuspicionMonitor.Alert> alerts = SuspicionMonitor.getAlerts();
-            if (alerts.isEmpty()) {
-                graphics.text(font, "No unusual movement patterns currently flagged.", x, y + 98, 0xFF7FC6A4);
-            } else {
-                int shown = Math.min(alerts.size(), 5);
-                for (int i = 0; i < shown; i++) {
-                    SuspicionMonitor.Alert alert = alerts.get(i);
-                    int color = alert.score() >= 90 ? 0xFFFF7777 : 0xFFE8C36A;
-                    graphics.fill(x, y + 88 + i * 43, x + 340, y + 126 + i * 43, 0xFF1B2430);
-                    graphics.text(font, alert.name() + "  /  " + alert.score() + "% indicator",
-                            x + 8, y + 94 + i * 43, color);
-                    graphics.text(font, alert.reason(), x + 8, y + 109 + i * 43, 0xFFB1BDCC);
-                }
-            }
-        } else if (selectedTab == 5) {
-            graphics.text(font, "Discord webhook notifications are not connected yet.", x, y + 38, 0xFFB1BDCC);
-            graphics.text(font, "Next step: add a private webhook URL in local settings.", x, y + 60, 0xFF9AA7B8);
-            graphics.text(font, "Never share your webhook URL or commit it to GitHub.", x, y + 95, 0xFFDBB66B);
+            card(g, x, y + 49, 423, 83, "DISCORD NOTIFICATIONS", "NOT CONNECTED", 0xFFE5BD72);
+            g.text(font, "Webhook support is planned; no URL is stored or sent yet.", x, y + 151, 0xFFB5C0D0);
+            g.text(font, "Keep webhook URLs private and out of source control.", x, y + 171, 0xFF8290A5);
         } else {
-            graphics.text(font, "Dashboard key: Right Shift", x, y + 38, 0xFFB1BDCC);
-            graphics.text(font, "Local data file: config/novaris-donut-client.properties", x, y + 60, 0xFF9AA7B8);
+            card(g, x, y + 49, 423, 83, "DASHBOARD KEY", "RIGHT SHIFT", 0xFFBDAAFF);
+            g.text(font, "Local data: config/novaris-donut-client.properties", x, y + 151, 0xFFB5C0D0);
+            g.text(font, "Utilities run client-side and store data on this device.", x, y + 171, 0xFF8290A5);
         }
 
-        graphics.text(font, notice, x, bottom - 44, 0xFF7FC6A4);
-        graphics.text(font, "NOVARIS  /  CLIENT DASHBOARD", left + 18, bottom - 22, 0xFF647286);
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        g.text(font, notice, x, b - 25, 0xFF8DDBB4);
+        super.extractRenderState(g, mouseX, mouseY, partialTick);
+    }
+
+    private String subtitle() {
+        return switch (selectedTab) {
+            case 0 -> "Your DonutSMP session at a glance";
+            case 1 -> "Track your mining time";
+            case 2 -> "Keep coordinates for your routes and builds";
+            case 3 -> "Review nearby movement indicators";
+            case 4 -> "External notifications";
+            default -> "Client preferences and local data";
+        };
+    }
+
+    private void card(GuiGraphicsExtractor g, int x, int y, int w, int h,
+                      String heading, String value, int valueColor) {
+        g.fill(x, y, x + w, y + h, 0xFF1B2432);
+        g.fill(x, y, x + 3, y + h, 0xFF7655D9);
+        g.text(font, heading, x + 13, y + 13, 0xFF8290A5);
+        g.text(font, value, x + 13, y + 39, valueColor);
     }
 
     private static String formatTime(long millis) {
         long seconds = millis / 1000L;
-        return String.format(Locale.ROOT, "%02d:%02d:%02d", seconds / 3600, (seconds / 60) % 60, seconds % 60);
-    }
-
-    private void drawInfo(GuiGraphicsExtractor graphics, int x, int y, String label, String value) {
-        graphics.fill(x, y - 7, x + 330, y + 23, 0xFF1B2430);
-        graphics.text(font, label, x + 10, y + 3, 0xFF9AA7B8);
-        graphics.text(font, value, x + 220, y + 3, 0xFF7FC6A4);
+        return String.format(Locale.ROOT, "%02d:%02d:%02d",
+                seconds / 3600, (seconds / 60) % 60, seconds % 60);
     }
 }
