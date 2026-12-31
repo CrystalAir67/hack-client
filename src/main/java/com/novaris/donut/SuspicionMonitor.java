@@ -65,7 +65,7 @@ public final class SuspicionMonitor {
 
         if (!ALERTS.isEmpty() && tick - lastOverlayTick >= 40) {
             Alert alert = ALERTS.get(0);
-            client.gui.setOverlayMessage(net.minecraft.network.chat.Component.literal(
+            client.player.displayClientMessage(net.minecraft.network.chat.Component.literal(
                     "Novaris Watch: unusual movement observed near " + alert.name()
                             + " (" + alert.score() + "% indicator)"), false);
             lastOverlayTick = tick;
